@@ -183,8 +183,8 @@ export default function App() {
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 rounded-xl border border-line/60 bg-panel/60 shadow-neon" />
             <div className="leading-tight">
-              <p className="text-sm font-semibold tracking-tight">Vision meets Execution</p>
-              <p className="text-[11px] text-muted">Creative Executive • Technical Art Director</p>
+              <p className="text-sm font-semibold tracking-tight">Rahuldev Nair</p>
+              <p className="text-[11px] text-muted">Electrical & Robotics Engineer</p>
             </div>
           </div>
 
@@ -238,16 +238,14 @@ export default function App() {
         <section id="hero" className="relative min-h-screen">
           <div className="mx-auto grid min-h-screen max-w-6xl items-center gap-10 px-5 pt-28 md:grid-cols-12">
             <div className="md:col-span-5">
-              <p className="text-xs text-muted">
-                Premium tech lab × art gallery • high-contrast neon industrial
-              </p>
-              <div className="mt-5">
-                <NeonHeadline />
-              </div>
-              <p className="mt-5 max-w-md text-sm text-muted">
-                A portfolio system where creative vision is guided by technical execution—built to
-                shape art direction, optimize pipelines, and land with impact.
-              </p>
+                  <h1 className="text-6xl md:text-8xl font-black tracking-tighter leading-[0.9] mb-8">
+                    Systems <br />
+                    Modeling.<br />
+                    <span className="text-accent italic opacity-90">Embedded <br />Control.</span>
+                  </h1>
+                  <p className="text-line text-lg md:text-xl font-mono leading-relaxed mb-12 max-w-xl bg-bg/50 backdrop-blur-sm p-4 rounded-xl border border-line/50">
+                    An Electrical Engineer specializing in Automation, Control Systems, and Robotics. I combine deep MATLAB/Simulink simulation expertise with real-world hardware implementation to optimize complex power systems.
+                  </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
@@ -449,7 +447,7 @@ export default function App() {
 
         <footer className="border-t border-line/40">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-10 text-xs text-muted">
-            <span>© {new Date().getFullYear()} Vision meets Execution</span>
+            <span>© {new Date().getFullYear()} Rahuldev Nair</span>
             <span className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-accent" />
               <span>Built with React • Tailwind • Framer Motion • R3F</span>

@@ -12,37 +12,58 @@ type TimelineItem = {
 
 const experience: TimelineItem[] = [
   {
-    title: 'Creative Executive / Art Director',
-    company: '[Insert Company / Studio]',
-    date: '2021 - Present',
+    title: 'ME Dissertation: PV Modules under Partial Shading',
+    company: 'Maharaja Sayajirao University of Baroda',
+    date: '2023 - 2024',
     description: [
-      'Led cross-functional teams bridging 3D art pipelines and engineering logic.',
-      'Directed high-fidelity visual campaigns, establishing core design language and aesthetic.',
-      'Reduced production friction by implementing structured rendering and modeling workflows.',
+      'Modeled a 3×3 Total-Cross-Tied (TCT) PV array in MATLAB R2024a, simulating extraction from I-V/P-V characteristics.',
+      'Designed 5 MPPT algorithms from scratch including P&O and 4 meta-heuristic optimizers (PSO, GWO, FSSO, DSO).',
+      'Applied TOPSIS multi-criteria decision analysis to benchmark algorithms on power vs convergence speed tradeoffs.',
     ],
     icon: Briefcase,
   },
   {
-    title: 'Lead 3D Generalist',
-    company: '[Insert Company / Studio]',
-    date: '2018 - 2021',
+    title: 'AC Power-Control System Firmware & Hardware',
+    company: 'Group Project',
+    date: '2022 - 2023',
     description: [
-      'Spearheaded modeling, texturing, and rigging for high-profile client projects.',
-      'Managed complex hard-surface topologies (gears, robotics) and character rigs (penguins).',
-      'Acted as a liaison between the technical and creative teams to deliver optimized assets.',
+      'Designed and assembled an AC power-control system integrating TRIAC circuitry with an AT89C52 (8051) microcontroller.',
+      'Authored Embedded C firmware for zero-crossing detection and PWM triggering to control load brightness.',
+      'Validated behavior via Proteus Design Suite before final hardware assembly and live testing.',
     ],
     icon: Layers,
+  },
+  {
+    title: 'Engineering Intern',
+    company: 'Transformers and Rectifiers (India) Ltd.',
+    date: 'Jan 2022 - Apr 2022',
+    description: [
+      'Developed MATLAB simulation models to benchmark transformer performance across multiple voltage conditions.',
+      'Identified and flagged reactor design optimization opportunities prior to physical production.',
+      'Executed structured testing protocols on industrial reactors to verify compliance against grid specifications.',
+    ],
+    icon: Briefcase,
   },
 ]
 
 const education: TimelineItem[] = [
   {
-    title: 'M.S. in Robotics / Technical Arts',
-    company: '[Insert University]',
-    date: 'Graduated: 2018',
+    title: 'Master of Engineering – Automatic Control & Robotics',
+    company: 'Maharaja Sayajirao University of Baroda',
+    date: '2022 - 2024',
     description: [
-      'Specialized in complex systems simulation, kinematics, and control theory.',
-      'Applied engineering rigor to creative modeling processes.',
+      'Specialized in robotics, automatic control systems, and electronics simulation.',
+      'Supervised Machine Learning: Regression and Classification — DeepLearning.AI.',
+    ],
+    icon: GraduationCap,
+  },
+  {
+    title: 'Bachelor of Engineering – Electrical Engineering',
+    company: 'Government Engineering College, Palanpur',
+    date: '2018 - 2022',
+    description: [
+      'CGPA: 8.29 / 10',
+      'HPE Aruba Networking Basics and Intel OpenVINO Toolkit for Computer Vision Applications.',
     ],
     icon: GraduationCap,
   },
