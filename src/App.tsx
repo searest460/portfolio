@@ -2,14 +2,14 @@ import { animate, motion } from 'framer-motion'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { assets } from './assets'
 import { CursorCircuit } from './components/CursorCircuit'
-import { ModeSwitch, type SiteMode } from './components/ModeSwitch'
+import type { SiteMode } from './components/ModeSwitch'
 import { HeroGallery3D } from './components/HeroGallery3D'
 import { ProjectBento, type ProjectCard } from './components/ProjectBento'
 import { RoboticNav, type NavItem } from './components/RoboticNav'
 import { ResumeTimeline } from './components/ResumeTimeline'
 import { TerminalContact } from './components/TerminalContact'
 
-const CONTACT_EMAIL = 'hello@example.com'
+const CONTACT_EMAIL = 'rahuldevmuraleedharan@gmail.com'
 
 function useMode() {
   const [mode, setMode] = useState<SiteMode>(() => {
@@ -80,24 +80,7 @@ function SectionTitle({
   )
 }
 
-function NeonHeadline() {
-  return (
-    <h1 className="font-display text-4xl leading-[1.05] tracking-tight md:text-6xl">
-      <span className="block">
-        <span className="text-text">Technical</span>{' '}
-        <span className="text-accent drop-shadow-[0_0_18px_hsl(var(--accent)/0.35)]">
-          Execution.
-        </span>
-      </span>
-      <span className="mt-2 block">
-        <span className="text-text">Creative</span>{' '}
-        <span className="text-accent2 drop-shadow-[0_0_18px_hsl(var(--accent2)/0.35)]">
-          Direction.
-        </span>
-      </span>
-    </h1>
-  )
-}
+// NeonHeadline removed — hero headline is now inline in the hero section
 
 export default function App() {
   const { mode, setMode } = useMode()
@@ -207,12 +190,6 @@ export default function App() {
             >
               Resume
             </a>
-            <ModeSwitch
-              mode={mode}
-              onToggle={() =>
-                setMode((m: SiteMode) => (m === 'engineering' ? 'creative' : 'engineering'))
-              }
-            />
           </div>
 
           <div className="flex items-center gap-3 md:hidden">
@@ -224,12 +201,6 @@ export default function App() {
             >
               Resume
             </a>
-            <ModeSwitch
-              mode={mode}
-              onToggle={() =>
-                setMode((m: SiteMode) => (m === 'engineering' ? 'creative' : 'engineering'))
-              }
-            />
           </div>
         </div>
       </header>
@@ -238,10 +209,16 @@ export default function App() {
         <section id="hero" className="relative min-h-screen">
           <div className="mx-auto grid min-h-screen max-w-6xl items-center gap-10 px-5 pt-28 md:grid-cols-12">
             <div className="md:col-span-5">
-                  <h1 className="text-6xl md:text-8xl font-black tracking-tighter leading-[0.9] mb-8">
-                    Systems <br />
-                    Modeling.<br />
-                    <span className="text-accent italic opacity-90">Embedded <br />Control.</span>
+                  <h1 className="text-6xl md:text-8xl font-black tracking-tighter leading-[0.9] mb-8 relative">
+                    <span className="block text-transparent bg-clip-text bg-gradient-to-br from-text to-text/40">
+                      Algorithmic
+                    </span>
+                    <span className="block mt-2">
+                      Force.<br />
+                    </span>
+                    <span className="text-accent italic opacity-90 drop-shadow-[0_0_20px_hsl(var(--accent)/0.5)]">
+                      Physical Control.
+                    </span>
                   </h1>
                   <p className="text-line text-lg md:text-xl font-mono leading-relaxed mb-12 max-w-xl bg-bg/50 backdrop-blur-sm p-4 rounded-xl border border-line/50">
                     An Electrical Engineer specializing in Automation, Control Systems, and Robotics. I combine deep MATLAB/Simulink simulation expertise with real-world hardware implementation to optimize complex power systems.
@@ -276,10 +253,10 @@ export default function App() {
 
               <div className="mt-10 grid grid-cols-2 gap-3">
                 {[
-                  { k: 'Art Direction', v: 'Pipeline logic' },
-                  { k: 'Creative', v: 'Gallery-grade craft' },
-                  { k: 'Leadership', v: 'Calm under pressure' },
-                  { k: 'Delivery', v: 'Iterate → ship' },
+                  { k: 'Simulation', v: 'MATLAB / Simulink' },
+                  { k: 'Control Systems', v: 'PID · MPPT · PSO' },
+                  { k: 'Embedded', v: 'C · 8051 · TRIAC' },
+                  { k: 'Renewables', v: 'PV Array Optimization' },
                 ].map((m) => (
                   <div
                     key={m.k}
