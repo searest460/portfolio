@@ -1,0 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=DM+Serif+Display&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 220 40% 2%;
+  --panel: 220 40% 6%;
+  --text: 210 20% 92%;
+  --muted: 210 12% 70%;
+  --accent: 184 100% 55%;
+  --accent2: 285 100% 60%;
+  --line: 210 18% 22%;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --font-display: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+}
+
+html[data-mode='creative'] {
+  --bg: 260 45% 6%;
+  --panel: 260 45% 10%;
+  --text: 30 40% 94%;
+  --muted: 28 20% 75%;
+  --accent: 290 100% 62%;
+  --accent2: 46 100% 55%;
+  --line: 260 18% 25%;
+  --font-display: 'DM Serif Display', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: hsl(var(--bg));
+  color: hsl(var(--text));
+  font-family: var(--font-mono);
+  overflow-x: hidden;
+}
+
+::selection {
+  background: hsl(var(--accent) / 0.25);
+}
+
+.bg-grid {
+  background-image: linear-gradient(hsl(var(--line) / 0.25) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--line) / 0.25) 1px, transparent 1px);
+  background-size: 36px 36px;
+  background-position: center;
+  mask-image: radial-gradient(circle at 50% 20%, black 0%, transparent 72%);
+}
+

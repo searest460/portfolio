@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "Node",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "preserve",
+    "strict": true,
+    "baseUrl": ".",
+    "paths": {
+      "react": ["src/shims/react"],
+      "react-dom/client": ["src/shims/react-dom-client"],
+      "react/jsx-runtime": ["src/shims/react-jsx-runtime"],
+      "framer-motion": ["src/shims/framer-motion"],
+      "@react-three/fiber": ["src/shims/react-three-fiber"],
+      "three": ["src/shims/three"],
+      "vite": ["src/shims/vite"],
+      "@vitejs/plugin-react": ["src/shims/vite-plugin-react"]
+    }
+  },
+  "include": ["src/**/*", "vite.config.ts", "global.d.ts"]
+}
