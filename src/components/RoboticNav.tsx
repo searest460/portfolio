@@ -12,7 +12,7 @@ export function RoboticNav({
   onSelect: (id: string) => void
 }) {
   return (
-    <nav className="relative flex items-center gap-1 rounded-full border border-line/60 bg-panel/50 p-1 backdrop-blur">
+    <nav className="relative flex items-center gap-1 rounded-full border border-line/70 bg-panel/70 p-1.5 backdrop-blur-xl">
       {items.map((item) => {
         const isActive = item.id === activeId
         return (
@@ -20,12 +20,12 @@ export function RoboticNav({
             key={item.id}
             type="button"
             onClick={() => onSelect(item.id)}
-            className="relative rounded-full px-3 py-2 text-xs text-muted transition hover:text-text"
+            className="relative rounded-full px-3 py-2 text-[11px] uppercase tracking-[0.18em] text-muted transition hover:text-text"
           >
             {isActive ? (
               <motion.span
                 layoutId="nav-pill"
-                className="absolute inset-0 rounded-full bg-accent/15 shadow-[inset_0_0_0_1px_hsl(var(--accent)/0.35)]"
+                className="absolute inset-0 rounded-full bg-[linear-gradient(135deg,rgba(87,214,255,0.18),rgba(255,159,87,0.18))] shadow-[inset_0_0_0_1px_hsl(var(--accent)/0.35)]"
                 transition={{ type: 'spring', stiffness: 600, damping: 40 }}
               />
             ) : null}
@@ -36,4 +36,3 @@ export function RoboticNav({
     </nav>
   )
 }
-

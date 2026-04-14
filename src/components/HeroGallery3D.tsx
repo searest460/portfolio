@@ -1,163 +1,250 @@
-import { Float, Image, Environment, ContactShadows, PresentationControls } from '@react-three/drei'
+import {
+  ContactShadows,
+  Environment,
+  Float,
+  Image,
+  PresentationControls,
+  Sparkles,
+} from '@react-three/drei'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { assets } from '../assets'
-import type { SiteMode } from './ModeSwitch'
 
-function GalleryCard({ url, position, rotation, index }: any) {
-  const meshRef: any = useRef(null)
-  const imageRef: any = useRef(null)
+type ShowcaseItem = {
+  accent: string
+  label: string
+  url: string
+}
+
+function ShowcaseCard({
+  item,
+  index,
+  total,
+}: {
+  item: ShowcaseItem
+  index: number
+  total: number
+}) {
+  const groupRef = useRef<THREE.Group | null>(null)
+  const glowRef = useRef<THREE.Mesh | null>(null)
   const [hovered, setHover] = useState(false)
-
-  // Local lerp helper to avoid THREE.MathUtils issues in some ts configs
-  const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+  const angle = (index / total) * Math.PI * 2
+  const base = useMemo(
+    () =>
+      new THREE.Vector3(
+        Math.cos(angle) * 3.5,
+        Math.sin(angle * 1.6) * 0.65,
+        Math.sin(angle) * 3.2,
+      ),
+    [angle],
+  )
+  const target = useMemo(() => new THREE.Vector3(), [])
 
   useFrame((state, dt) => {
-    if (meshRef.current) {
-      // Smooth subtle hover float based on pointer and hover state
-      const targetZ = hovered ? 0.8 : 0
-      const targetY = hovered ? 0.3 : 0
-      meshRef.current.position.z = lerp(meshRef.current.position.z, targetZ, 0.1)
-      meshRef.current.position.y = lerp(meshRef.current.position.y, targetY, 0.1)
-      
-      const targetRotX = (state.pointer.y * 0.1)
-      const targetRotY = (state.pointer.x * 0.1)
-      meshRef.current.rotation.x = lerp(meshRef.current.rotation.x, targetRotX, 0.1)
-      meshRef.current.rotation.y = lerp(meshRef.current.rotation.y, targetRotY, 0.1)
-    }
-    if (imageRef.current && imageRef.current.material) {
-      imageRef.current.material.zoom = lerp(imageRef.current.material.zoom, hovered ? 1 : 1.1, 0.1)
-      imageRef.current.material.grayscale = lerp(imageRef.current.material.grayscale, hovered ? 0 : 0.4, 0.1)
+    if (!groupRef.current) return
+
+    const time = state.clock.getElapsedTime()
+    const easing = 1 - Math.pow(0.003, dt)
+
+    target.set(
+      base.x + state.pointer.x * 0.35,
+      base.y + Math.sin(time * 1.2 + index) * 0.12 + (hovered ? 0.35 : 0),
+      base.z,
+    )
+
+    groupRef.current.position.lerp(target, easing)
+    groupRef.current.lookAt(0, state.pointer.y * 0.35, 0)
+    groupRef.current.rotation.z = THREE.MathUtils.lerp(
+      groupRef.current.rotation.z,
+      hovered ? 0.1 : 0,
+      0.08,
+    )
+
+    if (glowRef.current) {
+      const material = glowRef.current.material as THREE.MeshPhysicalMaterial
+      material.emissiveIntensity = THREE.MathUtils.lerp(
+        material.emissiveIntensity,
+        hovered ? 0.8 : 0.22,
+        0.08,
+      )
     }
   })
 
   return (
-    <group position={position} rotation={rotation}>
+    <group ref={groupRef}>
       <mesh
-        ref={meshRef}
-        onPointerOver={(e) => { e.stopPropagation(); setHover(true) }}
+        onPointerOver={(event) => {
+          event.stopPropagation()
+          setHover(true)
+        }}
         onPointerOut={() => setHover(false)}
       >
-        <planeGeometry args={[2.2, 3]} />
+        <planeGeometry args={[2.18, 3]} />
         <meshBasicMaterial transparent opacity={0} />
         <Image
-          ref={imageRef}
-          url={url}
-          transparent
-          zoom={1.1}
-          grayscale={0.4}
+          url={item.url}
           side={THREE.DoubleSide}
           toneMapped={false}
+          scale={[1.98, 2.72, 1]}
           position={[0, 0, 0.02]}
         />
-        {/* Intense Core Glow */}
-        {hovered && (
-          <pointLight position={[0, 0, 1.5]} intensity={3} distance={6} color="#00f5ff" />
-        )}
-        {/* Chrome Backing plate for premium look */}
-        <mesh position={[0, 0, -0.05]}>
-           <planeGeometry args={[2.3, 3.1]} />
-           <meshPhysicalMaterial 
-             color="#0a0a14" 
-             metalness={1.0} 
-             roughness={0.15} 
-             clearcoat={1} 
-             clearcoatRoughness={0.1}
-           />
+        <mesh ref={glowRef} position={[0, 0, -0.05]}>
+          <planeGeometry args={[2.1, 2.85]} />
+          <meshPhysicalMaterial
+            color="#10161c"
+            metalness={0.88}
+            roughness={0.2}
+            clearcoat={1}
+            clearcoatRoughness={0.08}
+            emissive={new THREE.Color(item.accent)}
+            emissiveIntensity={0.22}
+          />
         </mesh>
+        <mesh position={[0, 0, -0.08]}>
+          <planeGeometry args={[2.22, 3]} />
+          <meshStandardMaterial color="#06080d" metalness={0.36} roughness={0.78} />
+        </mesh>
+      </mesh>
+      <pointLight
+        position={[0, 0.15, 1.4]}
+        intensity={hovered ? 1.8 : 0.55}
+        distance={6}
+        color={item.accent}
+      />
+    </group>
+  )
+}
+
+function StageCore() {
+  const coreRef = useRef<THREE.Group | null>(null)
+  const ringRef = useRef<THREE.Mesh | null>(null)
+  const shellRef = useRef<THREE.Mesh | null>(null)
+
+  useFrame((state, dt) => {
+    if (!coreRef.current || !ringRef.current || !shellRef.current) return
+    const time = state.clock.getElapsedTime()
+
+    coreRef.current.rotation.y += dt * 0.28
+    coreRef.current.rotation.x = THREE.MathUtils.lerp(
+      coreRef.current.rotation.x,
+      state.pointer.y * 0.22,
+      0.05,
+    )
+    ringRef.current.rotation.z += dt * 0.4
+    ringRef.current.rotation.x = Math.sin(time * 0.8) * 0.3
+    shellRef.current.rotation.y -= dt * 0.14
+
+    const material = shellRef.current.material as THREE.MeshPhysicalMaterial
+    material.emissiveIntensity = 0.45 + (Math.sin(time * 1.4) * 0.5 + 0.5) * 0.35
+  })
+
+  return (
+    <group ref={coreRef}>
+      <mesh ref={shellRef}>
+        <icosahedronGeometry args={[1.15, 3]} />
+        <meshPhysicalMaterial
+          color="#0f161d"
+          metalness={0.8}
+          roughness={0.18}
+          clearcoat={1}
+          emissive="#58bfff"
+          emissiveIntensity={0.55}
+        />
+      </mesh>
+      <mesh scale={1.1}>
+        <icosahedronGeometry args={[1.22, 1]} />
+        <meshBasicMaterial color="#f7d7a4" wireframe transparent opacity={0.16} />
+      </mesh>
+      <mesh ref={ringRef} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1.65, 0.045, 16, 120]} />
+        <meshStandardMaterial color="#ff9f57" emissive="#ff9f57" emissiveIntensity={0.4} />
       </mesh>
     </group>
   )
 }
 
-function CarouselGenerator({ items }: { items: any[] }) {
-  const groupRef: any = useRef(null)
-  
-  useFrame((state) => {
+function OrbitDeck({ items }: { items: ShowcaseItem[] }) {
+  const groupRef = useRef<THREE.Group | null>(null)
+
+  useFrame((state, dt) => {
     if (!groupRef.current) return
-    // Auto rotate very slowly, push further with pointer X
-    const t = state.clock.getElapsedTime()
-    groupRef.current.rotation.y = (t * 0.05) + (state.pointer.x * 0.3)
-    groupRef.current.rotation.x = lerp(groupRef.current.rotation.x, state.pointer.y * 0.1, 0.1)
+    const easing = 1 - Math.pow(0.001, dt)
+    groupRef.current.rotation.y += dt * 0.18
+    groupRef.current.rotation.x = THREE.MathUtils.lerp(
+      groupRef.current.rotation.x,
+      state.pointer.y * 0.18,
+      easing,
+    )
   })
 
-  const radius = 3.8
-
-  // Local lerp implementation just for scope
-  const lerp = (a: number, b: number, t: number) => a + (b - a) * t
-
   return (
-    <group ref={groupRef} position={[0, 0, -1]}>
-      {items.map((item, i) => {
-        const angle = (i / items.length) * Math.PI * 2
-        const x = Math.sin(angle) * radius
-        const z = Math.cos(angle) * radius
-        return (
-          <GalleryCard 
-            key={i} 
-            index={i} 
-            url={item.url} 
-            position={[x, 0, z]} 
-            rotation={[0, angle, 0]} 
-          />
-        )
-      })}
+    <group ref={groupRef} position={[0, 0.15, -0.45]}>
+      {items.map((item, index) => (
+        <ShowcaseCard key={item.label} item={item} index={index} total={items.length} />
+      ))}
     </group>
   )
 }
 
-export function HeroGallery3D({ mode }: { mode: SiteMode }) {
-  // Use user's assets directly in standard carousel
-  const galleryItems = useMemo(() => [
-    { url: assets.penguin.penguinFinal },
-    { url: assets.c3.c3Rig2 },
-    { url: assets.gear.gearBottom },
-    { url: assets.gun.gunD },
-    { url: assets.sc.sce },
-  ], [])
+export function HeroGallery3D() {
+  const galleryItems = useMemo<ShowcaseItem[]>(
+    () => [
+      { accent: '#59c7ff', label: 'Penguin', url: assets.penguin.penguinFinal },
+      { accent: '#ff9f57', label: 'C3', url: assets.c3.c3Rig2 },
+      { accent: '#f7d7a4', label: 'Gear', url: assets.gear.gearBottom },
+      { accent: '#59c7ff', label: 'Prop', url: assets.gun.gunD },
+      { accent: '#ff9f57', label: 'Robot', url: assets.sc.sce },
+    ],
+    [],
+  )
 
   return (
-    <div className="relative h-[700px] w-full max-w-[100vw] overflow-hidden rounded-[30px] border border-line/20 bg-panel/10 shadow-[0_0_80px_hsl(var(--accent)/0.03)] -mx-4 md:mx-0">
-      <div className="absolute inset-0 bg-gradient-radial from-accent/10 to-transparent blur-[80px]" />
-      
-      {/* Floating UI Helper Overlay */}
-      <div className="absolute bottom-8 right-8 z-20 text-[10px] text-muted font-mono uppercase tracking-widest bg-panel/70 px-4 py-2 border border-line/40 backdrop-blur rounded-full flex items-center gap-3">
+    <div className="glass-panel relative h-[680px] w-full overflow-hidden rounded-[36px] p-3 md:h-[720px]">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(89,199,255,0.18),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(255,159,87,0.16),transparent_30%)]" />
+      <div className="absolute left-5 top-5 z-20 text-[10px] uppercase tracking-[0.22em] text-muted">
+        motion-driven showcase
+      </div>
+      <div className="absolute bottom-6 right-6 z-20 flex items-center gap-3 rounded-full border border-line/60 bg-panel/75 px-4 py-2 text-[10px] uppercase tracking-[0.2em] text-muted backdrop-blur">
         <span className="relative flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-accent"></span>
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
         </span>
-        Drag & Explore
+        drag and orbit
       </div>
 
-      <Canvas
-        className="relative z-10"
-        camera={{ position: [0, 0, 7.5], fov: 45 }}
-        dpr={[1, 2]}
-      >
+      <Canvas className="relative z-10" camera={{ position: [0, 0.35, 8.2], fov: 40 }} dpr={[1, 2]}>
         <color attach="background" args={['transparent']} />
-        <ambientLight intensity={0.4} />
-        <directionalLight position={[10, 10, 5]} intensity={1.5} color="#00f5ff" />
-        <directionalLight position={[-10, -10, -5]} intensity={1} color="#ff39de" />
+        <ambientLight intensity={0.65} />
+        <directionalLight position={[8, 10, 5]} intensity={1.5} color="#59c7ff" />
+        <directionalLight position={[-6, -6, -4]} intensity={1.1} color="#ff9f57" />
+        <pointLight position={[0, 0, 4]} intensity={0.9} color="#f7d7a4" />
         <Environment preset="city" />
-        
-        {/* Presentation Controls allow dragging without breaking auto-spin */}
-        <PresentationControls 
-          global 
-          rotation={[0, 0, 0]} 
-          polar={[-0.1, 0.1]} 
-          azimuth={[-Infinity, Infinity]} 
-          config={{ mass: 2, tension: 400, friction: 30 }}
+        <Sparkles count={70} scale={[10, 5, 10]} size={2.4} speed={0.25} color="#f7d7a4" />
+
+        <PresentationControls
+          global
+          rotation={[0.04, 0, 0]}
+          polar={[-0.2, 0.28]}
+          azimuth={[-Infinity, Infinity]}
+          config={{ mass: 2.4, tension: 380, friction: 28 }}
         >
-          <Float speed={1.2} rotationIntensity={0.2} floatIntensity={0.8}>
-            <CarouselGenerator items={galleryItems} />
+          <Float speed={1.2} rotationIntensity={0.18} floatIntensity={0.55}>
+            <StageCore />
+            <OrbitDeck items={galleryItems} />
           </Float>
         </PresentationControls>
-        
-        {/* Premium floor reflections */}
-        <ContactShadows position={[0, -3.8, 0]} opacity={0.7} scale={20} blur={2} far={4} color="#00f5ff" />
+
+        <ContactShadows
+          position={[0, -3.3, 0]}
+          opacity={0.55}
+          scale={18}
+          blur={2.2}
+          far={4.5}
+          color="#59c7ff"
+        />
       </Canvas>
-      <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)] rounded-[30px]" />
+      <div className="pointer-events-none absolute inset-0 rounded-[36px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)]" />
     </div>
   )
 }
