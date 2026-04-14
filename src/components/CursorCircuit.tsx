@@ -1,63 +1,65 @@
 import { useEffect, useMemo, useRef } from 'react'
-import type { SiteMode } from './ModeSwitch'
 
 type Particle = {
-  x: number
-  y: number
+  hue: number
+  seed: number
   vx: number
   vy: number
-  seed: number
+  x: number
+  y: number
 }
 
-function clamp(v: number, min: number, max: number) {
-  return Math.max(min, Math.min(max, v))
+function clamp(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, value))
 }
 
-export function CursorCircuit({ mode }: { mode: SiteMode }) {
+export function CursorCircuit() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const cursorRef = useRef({ x: 0, y: 0, has: false })
+  const cursorRef = useRef({ has: false, x: 0, y: 0 })
 
-  const particleCount = mode === 'engineering' ? 120 : 96
   const particles = useMemo<Particle[]>(() => {
-    const arr: Particle[] = []
-    for (let i = 0; i < particleCount; i++) {
-      arr.push({
-        x: Math.random(),
-        y: Math.random(),
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const count = reducedMotion ? 48 : 96
+    const next: Particle[] = []
+
+    for (let index = 0; index < count; index += 1) {
+      next.push({
+        hue: Math.random(),
+        seed: Math.random() * 1000,
         vx: (Math.random() - 0.5) * 0.02,
         vy: (Math.random() - 0.5) * 0.02,
-        seed: Math.random() * 1000,
+        x: Math.random(),
+        y: Math.random(),
       })
     }
-    return arr
-  }, [particleCount])
+
+    return next
+  }, [])
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
 
+    const context = canvas.getContext('2d')
+    if (!context) return
+
+    let height = 0
     let raf = 0
-    let w = 0
-    let h = 0
-    let dpr = 1
+    let width = 0
 
     const resize = () => {
-      dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1))
-      w = window.innerWidth
-      h = window.innerHeight
-      canvas.width = Math.floor(w * dpr)
-      canvas.height = Math.floor(h * dpr)
-      canvas.style.width = `${w}px`
-      canvas.style.height = `${h}px`
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1))
+      width = window.innerWidth
+      height = window.innerHeight
+      canvas.width = Math.floor(width * dpr)
+      canvas.height = Math.floor(height * dpr)
+      canvas.style.width = `${width}px`
+      canvas.style.height = `${height}px`
+      context.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
 
-    const onMove = (e: PointerEvent) => {
-      cursorRef.current.x = e.clientX
-      cursorRef.current.y = e.clientY
-      cursorRef.current.has = true
+    const onMove = (event: PointerEvent) => {
+      cursorRef.current = { has: true, x: event.clientX, y: event.clientY }
     }
 
     const onLeave = () => {
@@ -69,87 +71,83 @@ export function CursorCircuit({ mode }: { mode: SiteMode }) {
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerleave', onLeave)
 
-    const accent = mode === 'engineering' ? 'hsl(184 100% 55% / ' : 'hsl(290 100% 62% / '
-    const accent2 = mode === 'engineering' ? 'hsl(285 100% 60% / ' : 'hsl(46 100% 55% / '
-    const maxLinkDist = mode === 'engineering' ? 118 : 132
-    const attract = mode === 'engineering' ? 0.018 : 0.014
-    const friction = mode === 'engineering' ? 0.93 : 0.92
-
-    const tick = (t: number) => {
-      const time = t * 0.001
-
-      ctx.clearRect(0, 0, w, h)
-      ctx.globalCompositeOperation = 'lighter'
-
+    const tick = (timeStamp: number) => {
+      const time = timeStamp * 0.001
       const cursor = cursorRef.current
-      const cx = cursor.has ? cursor.x : w * 0.5
-      const cy = cursor.has ? cursor.y : h * 0.34
+      const cx = cursor.has ? cursor.x : width * 0.55
+      const cy = cursor.has ? cursor.y : height * 0.3
 
-      for (const p of particles) {
-        const px = p.x * w
-        const py = p.y * h
+      context.clearRect(0, 0, width, height)
+      context.globalCompositeOperation = 'lighter'
+
+      for (const particle of particles) {
+        const px = particle.x * width
+        const py = particle.y * height
         const dx = cx - px
         const dy = cy - py
-        const dist = Math.max(1, Math.hypot(dx, dy))
-        const pull = attract * (1 - clamp(dist / (Math.min(w, h) * 0.9), 0, 1))
+        const distance = Math.max(1, Math.hypot(dx, dy))
+        const pull = 0.016 * (1 - clamp(distance / (Math.min(width, height) * 0.9), 0, 1))
 
-        p.vx += (dx / dist) * pull
-        p.vy += (dy / dist) * pull
-        p.vx += Math.sin(time * 0.8 + p.seed) * 0.0008
-        p.vy += Math.cos(time * 0.7 + p.seed) * 0.0008
-        p.vx *= friction
-        p.vy *= friction
+        particle.vx += (dx / distance) * pull
+        particle.vy += (dy / distance) * pull
+        particle.vx += Math.sin(time * 0.7 + particle.seed) * 0.0008
+        particle.vy += Math.cos(time * 0.9 + particle.seed) * 0.0008
+        particle.vx *= 0.928
+        particle.vy *= 0.928
 
-        p.x += p.vx / w
-        p.y += p.vy / h
+        particle.x += particle.vx / width
+        particle.y += particle.vy / height
 
-        if (p.x < -0.05) p.x = 1.05
-        if (p.x > 1.05) p.x = -0.05
-        if (p.y < -0.05) p.y = 1.05
-        if (p.y > 1.05) p.y = -0.05
+        if (particle.x < -0.05) particle.x = 1.05
+        if (particle.x > 1.05) particle.x = -0.05
+        if (particle.y < -0.05) particle.y = 1.05
+        if (particle.y > 1.05) particle.y = -0.05
       }
 
-      for (let i = 0; i < particles.length; i++) {
-        const a = particles[i]
-        const ax = a.x * w
-        const ay = a.y * h
+      for (let index = 0; index < particles.length; index += 1) {
+        const a = particles[index]
+        const ax = a.x * width
+        const ay = a.y * height
 
-        for (let j = i + 1; j < particles.length; j++) {
-          const b = particles[j]
-          const bx = b.x * w
-          const by = b.y * h
-          const dist = Math.hypot(ax - bx, ay - by)
-          if (dist > maxLinkDist) continue
-          const alpha = (1 - dist / maxLinkDist) * (mode === 'engineering' ? 0.42 : 0.33)
-          ctx.strokeStyle = `${accent}${alpha})`
-          ctx.lineWidth = 1
-          ctx.beginPath()
-          ctx.moveTo(ax, ay)
-          ctx.lineTo(bx, by)
-          ctx.stroke()
+        for (let nextIndex = index + 1; nextIndex < particles.length; nextIndex += 1) {
+          const b = particles[nextIndex]
+          const bx = b.x * width
+          const by = b.y * height
+          const distance = Math.hypot(ax - bx, ay - by)
+
+          if (distance > 132) continue
+
+          const alpha = (1 - distance / 132) * 0.24
+          context.strokeStyle =
+            a.hue > 0.5 ? `rgba(87, 214, 255, ${alpha})` : `rgba(255, 161, 87, ${alpha})`
+          context.lineWidth = 1
+          context.beginPath()
+          context.moveTo(ax, ay)
+          context.lineTo(bx, by)
+          context.stroke()
         }
 
-        const cd = Math.hypot(ax - cx, ay - cy)
-        if (cd < 180) {
-          const alpha = (1 - cd / 180) * 0.7
+        const cursorDistance = Math.hypot(ax - cx, ay - cy)
+        if (cursorDistance < 180) {
+          const alpha = (1 - cursorDistance / 180) * 0.45
           const bend = 16 + (a.seed % 1) * 28
-          ctx.strokeStyle = `${accent2}${alpha})`
-          ctx.lineWidth = 1
-          ctx.beginPath()
-          ctx.moveTo(ax, ay)
-          ctx.lineTo(ax + Math.sign(cx - ax) * bend, ay)
-          ctx.lineTo(ax + Math.sign(cx - ax) * bend, ay + Math.sign(cy - ay) * bend)
-          ctx.lineTo(cx, cy)
-          ctx.stroke()
+          context.strokeStyle = `rgba(247, 215, 164, ${alpha})`
+          context.lineWidth = 1
+          context.beginPath()
+          context.moveTo(ax, ay)
+          context.lineTo(ax + Math.sign(cx - ax) * bend, ay)
+          context.lineTo(ax + Math.sign(cx - ax) * bend, ay + Math.sign(cy - ay) * bend)
+          context.lineTo(cx, cy)
+          context.stroke()
         }
 
-        ctx.fillStyle = `${accent}${0.65})`
-        ctx.beginPath()
-        ctx.arc(ax, ay, mode === 'engineering' ? 1.2 : 1.4, 0, Math.PI * 2)
-        ctx.fill()
+        context.fillStyle = a.hue > 0.5 ? 'rgba(87, 214, 255, 0.68)' : 'rgba(255, 161, 87, 0.52)'
+        context.beginPath()
+        context.arc(ax, ay, 1.3, 0, Math.PI * 2)
+        context.fill()
       }
 
-      ctx.globalCompositeOperation = 'source-over'
+      context.globalCompositeOperation = 'source-over'
       raf = window.requestAnimationFrame(tick)
     }
 
@@ -161,13 +159,7 @@ export function CursorCircuit({ mode }: { mode: SiteMode }) {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerleave', onLeave)
     }
-  }, [mode, particles])
+  }, [particles])
 
-  return (
-    <canvas
-      ref={canvasRef}
-      className="pointer-events-none fixed inset-0 z-0 opacity-60"
-      aria-hidden="true"
-    />
-  )
+  return <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-0 opacity-55" aria-hidden="true" />
 }

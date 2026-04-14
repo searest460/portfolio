@@ -1,151 +1,86 @@
-import * as React from 'react'
 import { motion } from 'framer-motion'
-import { Briefcase, GraduationCap, ChevronRight, PenTool, Layers } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 
-type TimelineItem = {
+export type TimelineItem = {
   title: string
-  company: string
-  date: string
-  description: string[]
-  icon: any
+  organization: string
+  period: string
+  summary: string
+  bullets: string[]
+  tag: string
 }
 
-const experience: TimelineItem[] = [
-  {
-    title: 'ME Dissertation: PV Modules under Partial Shading',
-    company: 'Maharaja Sayajirao University of Baroda',
-    date: '2023 - 2024',
-    description: [
-      'Modeled a 3×3 Total-Cross-Tied (TCT) PV array in MATLAB R2024a, simulating extraction from I-V/P-V characteristics.',
-      'Designed 5 MPPT algorithms from scratch including P&O and 4 meta-heuristic optimizers (PSO, GWO, FSSO, DSO).',
-      'Applied TOPSIS multi-criteria decision analysis to benchmark algorithms on power vs convergence speed tradeoffs.',
-    ],
-    icon: Briefcase,
-  },
-  {
-    title: 'AC Power-Control System Firmware & Hardware',
-    company: 'Group Project',
-    date: '2022 - 2023',
-    description: [
-      'Designed and assembled an AC power-control system integrating TRIAC circuitry with an AT89C52 (8051) microcontroller.',
-      'Authored Embedded C firmware for zero-crossing detection and PWM triggering to control load brightness.',
-      'Validated behavior via Proteus Design Suite before final hardware assembly and live testing.',
-    ],
-    icon: Layers,
-  },
-  {
-    title: 'Engineering Intern',
-    company: 'Transformers and Rectifiers (India) Ltd.',
-    date: 'Jan 2022 - Apr 2022',
-    description: [
-      'Developed MATLAB simulation models to benchmark transformer performance across multiple voltage conditions.',
-      'Identified and flagged reactor design optimization opportunities prior to physical production.',
-      'Executed structured testing protocols on industrial reactors to verify compliance against grid specifications.',
-    ],
-    icon: Briefcase,
-  },
-]
+export type TimelineGroup = {
+  label: string
+  title: string
+  intro: string
+  items: TimelineItem[]
+}
 
-const education: TimelineItem[] = [
-  {
-    title: 'Master of Engineering – Automatic Control & Robotics',
-    company: 'Maharaja Sayajirao University of Baroda',
-    date: '2022 - 2024',
-    description: [
-      'Specialized in robotics, automatic control systems, and electronics simulation.',
-      'Supervised Machine Learning: Regression and Classification — DeepLearning.AI.',
-    ],
-    icon: GraduationCap,
-  },
-  {
-    title: 'Bachelor of Engineering – Electrical Engineering',
-    company: 'Government Engineering College, Palanpur',
-    date: '2018 - 2022',
-    description: [
-      'CGPA: 8.29 / 10',
-      'HPE Aruba Networking Basics and Intel OpenVINO Toolkit for Computer Vision Applications.',
-    ],
-    icon: GraduationCap,
-  },
-]
-
-function TimelineBlock({ item, index }: { item: TimelineItem; index: number; key?: string | number }) {
+function TimelineBlock({ item, index }: { item: TimelineItem; index: number }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-100px' }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="relative pl-8 md:pl-0"
+      transition={{ duration: 0.5, delay: index * 0.08 }}
+      className="relative pl-7 md:pl-0"
     >
-      <div className="md:grid md:grid-cols-12 md:gap-8 items-start">
-        {/* Timeline Line & Dot (Desktop) */}
-        <div className="hidden md:flex flex-col items-center col-span-2 relative h-full">
-          <div className="h-full w-px bg-line/60 absolute top-8 bottom-0" />
-          <div className="relative z-10 w-10 h-10 rounded-full bg-panel/80 border border-accent/40 flex items-center justify-center shadow-[0_0_15px_hsl(var(--accent)/0.2)] backdrop-blur">
-            <item.icon className="w-4 h-4 text-accent" />
-          </div>
+      <div className="grid items-start gap-4 md:grid-cols-[auto_1fr] md:gap-6">
+        <div className="absolute left-0 top-2 h-full w-px bg-line/60 md:hidden" />
+        <div className="relative z-10 flex h-9 w-9 items-center justify-center rounded-full border border-accent/40 bg-panel/85 text-sm font-semibold text-accent shadow-[0_0_20px_hsl(var(--accent)/0.15)]">
+          {String(index + 1).padStart(2, '0')}
         </div>
 
-        {/* Timeline Dot (Mobile) */}
-        <div className="md:hidden absolute left-0 top-1 w-6 h-6 rounded-full bg-panel/80 border border-accent/40 flex items-center justify-center shadow-[0_0_10px_hsl(var(--accent)/0.2)] backdrop-blur">
-          <item.icon className="w-3 h-3 text-accent" />
-        </div>
-
-        {/* Content */}
-        <div className="md:col-span-10 pb-12">
-          <div className="group relative overflow-hidden rounded-2xl border border-line/60 bg-panel/30 p-6 backdrop-blur transition-colors hover:bg-panel/50 hover:border-accent/40">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
-              <div>
-                <h3 className="font-display text-xl text-text group-hover:text-accent transition-colors">{item.title}</h3>
-                <p className="text-sm font-semibold text-text/80">{item.company}</p>
-              </div>
-              <span className="inline-flex items-center rounded-full border border-accent2/30 bg-accent2/10 px-3 py-1 text-xs text-accent2">
-                {item.date}
-              </span>
+        <article className="glass-panel rounded-[28px] p-5 md:p-6">
+          <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+            <div>
+              <p className="section-label">{item.tag}</p>
+              <h4 className="mt-4 font-display text-2xl uppercase leading-[0.98] text-text">
+                {item.title}
+              </h4>
+              <p className="mt-2 text-sm font-medium text-text/85">{item.organization}</p>
             </div>
-            <ul className="space-y-2">
-              {item.description.map((desc, i) => (
-                <li key={i} className="flex gap-2 text-sm text-muted">
-                  <ChevronRight className="w-4 h-4 shrink-0 text-accent/60 mt-0.5" />
-                  <span>{desc}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_0_1px_hsl(var(--accent)/0.05)] transition-opacity opacity-0 group-hover:opacity-100 rounded-2xl" />
+            <span className="micro-pill w-fit border-accent2/30 text-[hsl(var(--accent3))]">
+              {item.period}
+            </span>
           </div>
-        </div>
+
+          <p className="mt-5 text-sm leading-7 text-muted">{item.summary}</p>
+          <ul className="mt-5 space-y-3">
+            {item.bullets.map((bullet) => (
+              <li key={bullet} className="flex gap-3 text-sm leading-7 text-muted">
+                <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-accent/70" />
+                <span>{bullet}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
       </div>
     </motion.div>
   )
 }
 
-export function ResumeTimeline() {
+export function ResumeTimeline({ groups }: { groups: TimelineGroup[] }) {
   return (
-    <div className="max-w-4xl mx-auto w-full">
-      <div className="mb-12">
-        <div className="flex items-center gap-3 mb-8">
-          <Briefcase className="w-6 h-6 text-accent" />
-          <h2 className="font-display text-3xl">Professional Experience</h2>
-        </div>
-        <div className="relative border-l border-line/60 md:border-transparent md:pl-0 pl-3 ml-3 md:ml-0">
-          {experience.map((item, i) => (
-            <TimelineBlock key={item.title + i} item={item} index={i} />
-          ))}
-        </div>
-      </div>
+    <div className="space-y-8">
+      {groups.map((group) => (
+        <section key={group.title} className="glass-panel rounded-[32px] p-6 md:p-7">
+          <div className="max-w-2xl">
+            <p className="section-label">{group.label}</p>
+            <h3 className="mt-5 font-display text-3xl uppercase leading-[0.96] text-text">
+              {group.title}
+            </h3>
+            <p className="mt-4 text-sm leading-7 text-muted">{group.intro}</p>
+          </div>
 
-      <div>
-        <div className="flex items-center gap-3 mb-8">
-          <GraduationCap className="w-6 h-6 text-accent2" />
-          <h2 className="font-display text-3xl">Education & Training</h2>
-        </div>
-        <div className="relative border-l border-line/60 md:border-transparent md:pl-0 pl-3 ml-3 md:ml-0">
-          {education.map((item, i) => (
-            <TimelineBlock key={item.title + i} item={item} index={i} />
-          ))}
-        </div>
-      </div>
+          <div className="mt-8 space-y-6">
+            {group.items.map((item, index) => (
+              <TimelineBlock key={`${group.title}-${item.title}`} item={item} index={index} />
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   )
 }
